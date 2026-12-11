@@ -9,7 +9,7 @@
  * POST ?action=presence          {mission|null, editing}
  */
 require __DIR__.'/common.php';
-require __DIR__.'/storage.php';
+require_once __DIR__.'/storage.php';
 header('Content-Type: application/json; charset=utf-8');
 
 function out($data, int $code = 200): void {

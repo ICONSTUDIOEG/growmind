@@ -23,14 +23,68 @@ function gm_keys(): array {
             'client'=>is_string($config['client'] ?? null) ? $config['client'] : ''];
 }
 
-/** The signed-in role ('studio' or 'client'), or null. A password change signs everyone out. */
-function gm_role(): ?string {
+require_once __DIR__.'/storage.php';
+
+/** Settings saved from the studio page (password overrides, client lock), kept in the private SQLite file. */
+function gm_settings(bool $fresh = false): array {
+    static $cache = null;
+    if ($cache !== null && !$fresh) return $cache;
+    try {
+        $db = gm_db();
+        $db->exec('CREATE TABLE IF NOT EXISTS gm_settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)');
+        $cache = [];
+        foreach ($db->query('SELECT name, value FROM gm_settings') as $row) $cache[$row['name']] = (string)$row['value'];
+    } catch (Throwable $e) {
+        $cache = [];
+    }
+    return $cache;
+}
+
+function gm_setting_set(string $name, ?string $value): void {
+    $db = gm_db();
+    $db->exec('CREATE TABLE IF NOT EXISTS gm_settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)');
+    if ($value === null) $db->prepare('DELETE FROM gm_settings WHERE name=?')->execute([$name]);
+    else $db->prepare('INSERT INTO gm_settings (name, value) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET value=excluded.value')->execute([$name, $value]);
+    gm_settings(true);
+}
+
+/**
+ * The live credential per role. A password set from the studio page (stored as a hash) overrides
+ * the server password from config.php; removing the override returns to the server password.
+ * 'id' fingerprints the credential: sessions carry it, so changing a password signs that role out.
+ */
+function gm_credentials(): array {
     $keys = gm_keys();
+    $settings = gm_settings();
+    $out = [];
+    foreach (['studio','client'] as $role) {
+        $hash = $settings[$role.'_hash'] ?? '';
+        if ($hash !== '') $out[$role] = ['hash'=>$hash, 'plain'=>'', 'id'=>hash('sha256', 'override:'.$hash)];
+        elseif (strlen($keys[$role]) >= 16) $out[$role] = ['hash'=>'', 'plain'=>$keys[$role], 'id'=>hash('sha256', $keys[$role])];
+        else $out[$role] = null;
+    }
+    return $out;
+}
+
+function gm_password_matches(string $role, string $password): bool {
+    $cred = gm_credentials()[$role] ?? null;
+    if ($cred === null || $password === '') return false;
+    return $cred['hash'] !== '' ? password_verify($password, $cred['hash']) : hash_equals($cred['plain'], $password);
+}
+
+/** True while the studio has suspended client access. */
+function gm_client_locked(): bool {
+    return (gm_settings()['client_locked'] ?? '') === '1';
+}
+
+/** The signed-in role ('studio' or 'client'), or null. A password change or a client lock signs that role out. */
+function gm_role(): ?string {
     $role = $_SESSION['role'] ?? 'studio'; // sessions from before roles existed were studio sessions
-    if (!is_string($role) || !isset($keys[$role])) return null;
-    $key = $keys[$role];
-    if (strlen($key) < 16) return null;
-    return hash_equals(hash('sha256', $key), (string)($_SESSION['key'] ?? '')) ? $role : null;
+    if (!is_string($role)) return null;
+    $cred = gm_credentials()[$role] ?? null;
+    if ($cred === null) return null;
+    if ($role === 'client' && gm_client_locked()) return null;
+    return hash_equals($cred['id'], (string)($_SESSION['key'] ?? '')) ? $role : null;
 }
 
 /** Studio access (the mission studio, its API and the protected assets). */

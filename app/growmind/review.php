@@ -7,7 +7,7 @@ $seed = require __DIR__.'/review_seed.php';
 $json = fn($v) => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 ?><!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GrowMind | مراجعة المقدمة والمهام</title>
+<title>GrowMind | مراجعة المقدمة والمهام</title><?=gm_brand_head()?>
 <meta name="gm-token" content="<?=htmlspecialchars((string)($_SESSION['csrf'] ?? ''))?>">
 <style>
 :root{--ink:#14263c;--navy:#10293b;--teal:#16776c;--teal-soft:#dcf0ea;--paper:#f3f4f1;--line:#dce4e0;--warn:#fff5db;--warn-line:#eed09b;--bad:#fde8e4;--bad-line:#efb2a6;--muted:#5d6f73}
@@ -77,7 +77,7 @@ dialog::backdrop{background:#0b1b26aa}
 .loading{padding:40px;text-align:center;color:var(--muted)}
 @media(max-width:860px){main{grid-template-columns:1fr}nav.box{position:static;max-height:300px}.grid,.cmp{grid-template-columns:1fr}}
 </style></head>
-<body>
+<body><?=gm_brand_bar()?>
 <header>
   <div><small lang="en">GrowMind City · ICON Studio</small><h1>مراجعة المقدمة والمهام الـ11</h1></div>
   <div class="who"><span>داخل باسم <b id="me"><?=htmlspecialchars($name)?></b></span><?php if ($role === 'studio') { ?><a href="./">مساحة الاستوديو</a><?php } ?><a href="./?logout=1" id="logout">خروج</a></div>

@@ -96,3 +96,11 @@ function authorized(): bool {
 function signed_in(): bool {
     return gm_role() !== null;
 }
+
+/** Brand strip (GrowMind wordmark + ICON Studio mark) and favicon, shared by every page. */
+function gm_brand_head(): string {
+    return '<link rel="icon" type="image/png" href="brand/favicon.png"><style>.gm-brand{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;padding:8px max(16px,3vw);border-bottom:1px solid #e3e6ea}.gm-brand img{display:block}.gm-brand .gm-wordmark{height:42px;width:auto;max-width:58vw}.gm-brand .gm-icon{display:flex;align-items:center;gap:8px;color:#16232e;font:bold 12px/1.2 Tahoma,Arial,sans-serif;letter-spacing:.12em;direction:ltr}.gm-brand .gm-icon img{height:48px;width:auto;border-radius:4px}@media(max-width:520px){.gm-brand .gm-wordmark{height:32px}.gm-brand .gm-icon img{height:38px}.gm-brand .gm-icon span{display:none}}</style>';
+}
+function gm_brand_bar(): string {
+    return '<div class="gm-brand"><img class="gm-wordmark" src="brand/growmind.png" alt="GrowMind — Learn · Build · Innovate" width="960" height="184"><div class="gm-icon"><img src="brand/icon-studio.png" alt="ICON Studio" width="185" height="240"><span>ICON STUDIO</span></div></div>';
+}

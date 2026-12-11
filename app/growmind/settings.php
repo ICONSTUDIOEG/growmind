@@ -63,7 +63,7 @@ function stamp(array $s, string $what): string {
 }
 $h = fn($v) => htmlspecialchars((string)$v);
 ?>
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GrowMind | كلمات المرور ووصول العميل</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GrowMind | كلمات المرور ووصول العميل</title><?=gm_brand_head()?>
 <style>
 :root{--ink:#14263c;--teal:#16776c;--paper:#f3f4f1;--warn:#a5401f}*{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.8}
@@ -80,7 +80,7 @@ button.ghost{background:#e6efec;color:var(--ink)}button.danger{background:var(--
 .on{background:#dcf0ea;color:#135e55}.off{background:#fbe1d7;color:var(--warn)}
 .msg{border-radius:12px;padding:11px 16px;margin:0 0 16px}.ok{background:#dcf0ea}.bad{background:#fbe1d7}
 code{background:#eef3f1;padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block}
-</style></head><body>
+</style></head><body><?=gm_brand_bar()?>
 <header><h1>كلمات المرور ووصول العميل</h1><nav><a href="./">رجوع للاستوديو</a><a href="review.php">ملاحظات العميل</a><a href="./?logout=1">خروج</a></nav></header>
 <main>
 <?php if ($notice) { ?><p class="msg ok" role="status"><?=$h($notice)?></p><?php } ?>

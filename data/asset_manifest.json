@@ -1,0 +1,77 @@
+[
+  {
+    "path": "references/characters/aelos.png",
+    "bytes": 1707159,
+    "sha256": "3d63f10f0e5339effe48dfe0cdd0645a6e98b1a91b03b0e82f4171d3228a83be"
+  },
+  {
+    "path": "references/characters/aelosbook.pdf",
+    "bytes": 12517748,
+    "sha256": "ac057fa2cfbc011e5f6af23acf94e355307b6ffa5558ef96366e62c682cd8351"
+  },
+  {
+    "path": "references/characters/governor.png",
+    "bytes": 2008896,
+    "sha256": "6d1871d88256f5fc1b04cd31a4f0112acb11341d438d44241b333d933dfef18f"
+  },
+  {
+    "path": "references/characters/governorbook.pdf",
+    "bytes": 16711437,
+    "sha256": "c12a08a4ae05db9b3b03a3d9e5bf006a040b0a6c2d8a02538d581f0464258736"
+  },
+  {
+    "path": "references/characters/guide.md",
+    "bytes": 37073,
+    "sha256": "2a9968817adba50ab34b1c5547cf97359345e3cb16765140d8ecae29e240a845"
+  },
+  {
+    "path": "references/characters/instructor.png",
+    "bytes": 1909778,
+    "sha256": "dddfa05d60f5cffddce3bddcceb004dda291077ac118033c2bd29221ff9b40ff"
+  },
+  {
+    "path": "references/characters/instructorbook.pdf",
+    "bytes": 15281771,
+    "sha256": "6f6f6f39c657001c1c78d00c4b1fa224f596009bbaefcc23235b6dcf692252ab"
+  },
+  {
+    "path": "references/characters/malak.png",
+    "bytes": 2169737,
+    "sha256": "bcf43104453dad61eb2518d110e2ae327db899e53bda2489c58f9e7f8fdbff45"
+  },
+  {
+    "path": "references/characters/malak_aelos_scale_study.png",
+    "bytes": 2075068,
+    "sha256": "ca2c0e65679229ffabbb9df34937493baaed74498804dbdc0b13803160c449f1"
+  },
+  {
+    "path": "references/characters/master.pdf",
+    "bytes": 2504776,
+    "sha256": "82a06444b0083efac1e92d2f90cf69743cd2c7247b94121ccf4bbe2141f6e3bb"
+  },
+  {
+    "path": "references/characters/strategist.png",
+    "bytes": 2228290,
+    "sha256": "c1344f0753c2eb861e7ea93590f85c5e22ee72e3ee69cc29c51bbe7a0e108f3e"
+  },
+  {
+    "path": "references/characters/strategistbook.pdf",
+    "bytes": 16757219,
+    "sha256": "2e59c68481a42004b74cc0173a58302f5f37fe8c72747ebfd3bbbe8b78b8dcc3"
+  },
+  {
+    "path": "references/characters/youssef.png",
+    "bytes": 2129395,
+    "sha256": "721d7a726bb129e449fb13727d39b89d28dbcdad3cccbf685412a2b7a3d25307"
+  },
+  {
+    "path": "references/client/GrowMind_Before_the_Final_Move_EN.pdf",
+    "bytes": 104419,
+    "sha256": "fb646df8f2f3c8ec730327a948399a52692ec3518f7f41729e155b7f0798f24c"
+  },
+  {
+    "path": "references/client/Original_Mission_Brief.jpeg",
+    "bytes": 130257,
+    "sha256": "85304ef8a05ab398142197d98b87f5a4942147cbd67f0e8a9e2f107aaa6574ad"
+  }
+]

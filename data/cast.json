@@ -1,0 +1,174 @@
+[
+  {
+    "id": "governor",
+    "name_ar": "الحاكم",
+    "name_en": "Governor",
+    "aliases": [
+      "الحاكم",
+      "المحافظ",
+      "Governor"
+    ],
+    "reference_height_cm": 187,
+    "design_age_range": [
+      38,
+      40
+    ],
+    "notes": "Calm authority. Upright, economical gestures. Stress first in eyes and jaw.",
+    "status": "working_reference",
+    "files": [
+      {
+        "purpose": "turnaround",
+        "path": "references/characters/governor.png"
+      },
+      {
+        "purpose": "illustrated_character_bible",
+        "path": "references/characters/governorbook.pdf"
+      },
+      {
+        "purpose": "master_model_sheets",
+        "path": "references/characters/master.pdf"
+      }
+    ]
+  },
+  {
+    "id": "strategist",
+    "name_ar": "الاستراتيجي",
+    "name_en": "Strategist",
+    "aliases": [
+      "الاستراتيجي",
+      "الاستراتيجيكس",
+      "المخطط",
+      "Strategist"
+    ],
+    "reference_height_cm": 178,
+    "design_age_range": [
+      41,
+      44
+    ],
+    "notes": "Eyes lead the head. Thoughtful weight shifts, decisive motion. The latest script adds deliberate interference. Copper-trim wardrobe remains a proposal.",
+    "status": "working_reference",
+    "files": [
+      {
+        "purpose": "turnaround",
+        "path": "references/characters/strategist.png"
+      },
+      {
+        "purpose": "illustrated_character_bible",
+        "path": "references/characters/strategistbook.pdf"
+      }
+    ]
+  },
+  {
+    "id": "instructor",
+    "name_ar": "رئيسة التدريب",
+    "name_en": "Head Instructor",
+    "aliases": [
+      "المدرسة",
+      "المدرّبة",
+      "المعلمة",
+      "رئيسة التدريب",
+      "Instructor",
+      "Teacher"
+    ],
+    "reference_height_cm": 172,
+    "design_age_range": null,
+    "notes": "Open hands and clear feedback. Pauses for pupils to decide and test.",
+    "status": "working_reference",
+    "files": [
+      {
+        "purpose": "turnaround",
+        "path": "references/characters/instructor.png"
+      },
+      {
+        "purpose": "illustrated_character_bible",
+        "path": "references/characters/instructorbook.pdf"
+      }
+    ]
+  },
+  {
+    "id": "aelos",
+    "name_ar": "إيلوس",
+    "name_en": "AELOS Smart",
+    "aliases": [
+      "إيلوس",
+      "إليس",
+      "إليوس",
+      "أيلوس",
+      "AELOS"
+    ],
+    "reference_height_cm": 34.6,
+    "design_age_range": null,
+    "notes": "Latest illustrated AELOS Smart reference. White shell and dark articulated mechanisms. Validate physical reach, sensing and motion against the actual unit.",
+    "status": "working_reference",
+    "files": [
+      {
+        "purpose": "turnaround",
+        "path": "references/characters/aelos.png"
+      },
+      {
+        "purpose": "illustrated_character_bible",
+        "path": "references/characters/aelosbook.pdf"
+      }
+    ]
+  },
+  {
+    "id": "youssef",
+    "name_ar": "يوسف",
+    "name_en": "Youssef",
+    "aliases": [
+      "يوسف",
+      "Youssef",
+      "Yusuf"
+    ],
+    "reference_height_cm": null,
+    "design_age_range": [
+      9,
+      9
+    ],
+    "notes": "Navy jacket and a small screwdriver in the pocket. Classroom team role pending.",
+    "status": "working_reference",
+    "files": [
+      {
+        "purpose": "turnaround",
+        "path": "references/characters/youssef.png"
+      }
+    ]
+  },
+  {
+    "id": "malak",
+    "name_ar": "ملك",
+    "name_en": "Malak",
+    "aliases": [
+      "ملك",
+      "Malak",
+      "Malek"
+    ],
+    "reference_height_cm": null,
+    "design_age_range": [
+      7,
+      7
+    ],
+    "notes": "Earth-tone Outfit A, two braids and chest magnifier. Classroom team role pending.",
+    "status": "working_reference",
+    "files": [
+      {
+        "purpose": "turnaround",
+        "path": "references/characters/malak.png"
+      }
+    ]
+  },
+  {
+    "id": "companion",
+    "name_ar": "المرافق",
+    "name_en": "Companion",
+    "aliases": [
+      "المرافق",
+      "Companion"
+    ],
+    "reference_height_cm": null,
+    "design_age_range": null,
+    "notes": "Appears in latest script. Casting and design pending.",
+    "status": "design_pending",
+    "files": []
+  }
+]

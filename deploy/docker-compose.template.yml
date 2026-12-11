@@ -1,0 +1,86 @@
+# =====================================================================
+#  www.iconstudio.tech/growmind/ · GrowMind City (ICON Studio)
+#  Client review page (review.php) + mission studio, PHP 8.3 + SQLite.
+#
+#  On every start the container downloads the PRIVATE repository
+#  github.com/ICONSTUDIOEG/growmind at the pinned commit REV (read-only
+#  token GM_GITHUB_TOKEN from the project environment) and serves app/growmind.
+#  If GitHub is unreachable it serves the last copy it downloaded (./app-cache).
+#  Passwords: GM_STUDIO_PASSWORD, GM_CLIENT_PASSWORD (project environment).
+#  Data: SQLite in ./data on the host. Routing: shared Traefik network
+#  n8n_default, websecure entrypoint, mytlschallenge resolver, path /growmind only.
+#  To publish a new version: push to the repo, set REV below, redeploy.
+# =====================================================================
+services:
+  web:
+    image: php:8.3-apache
+    container_name: growmind-web
+    restart: unless-stopped
+    environment:
+      REV: "__REV__"
+      GM_TARBALL_URL: "https://api.github.com/repos/ICONSTUDIOEG/growmind/tarball/__REV__"
+      GM_GITHUB_TOKEN: "${GM_GITHUB_TOKEN}"
+      GM_STUDIO_PASSWORD: "${GM_STUDIO_PASSWORD}"
+      GM_CLIENT_PASSWORD: "${GM_CLIENT_PASSWORD}"
+    volumes:
+      - ./data:/var/www/growmind-private-905409cb5782
+      - ./app-cache:/app-cache
+    networks:
+      - traefik-shared
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=n8n_default"
+      - "traefik.http.routers.growmind.rule=Host(`www.iconstudio.tech`) && PathPrefix(`/growmind`)"
+      - "traefik.http.routers.growmind.priority=1000"
+      - "traefik.http.routers.growmind.entrypoints=websecure"
+      - "traefik.http.routers.growmind.tls.certresolver=mytlschallenge"
+      - "traefik.http.routers.growmind.service=growmind"
+      - "traefik.http.services.growmind.loadbalancer.server.port=80"
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        W=/var/www/html
+        P=/var/www/growmind-private-905409cb5782
+        T=/tmp/src
+        rm -rf $$T && mkdir -p $$T
+        if curl -fsSL -H "Authorization: Bearer $$GM_GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "$$GM_TARBALL_URL" -o $$T/src.tgz; then
+          cp $$T/src.tgz /app-cache/src-$$REV.tgz
+          echo "growmind: downloaded $$REV"
+        elif [ -f /app-cache/src-$$REV.tgz ]; then
+          cp /app-cache/src-$$REV.tgz $$T/src.tgz
+          echo "growmind: GitHub unreachable, serving cached $$REV"
+        else
+          echo "growmind: cannot download $$REV and no cached copy" >&2; exit 1
+        fi
+        tar -xzf $$T/src.tgz -C $$T
+        S=$$(ls -d $$T/*/ | head -n 1)
+        rm -rf $$W/growmind && cp -R "$$S"app/growmind $$W/growmind
+        rm -f $$W/growmind/config.php $$W/growmind/config.sample.php
+        rm -rf $$T
+        cat > $$W/growmind/config.php <<'PHP'
+        <?php
+        return ['studio' => (string)getenv('GM_STUDIO_PASSWORD'), 'client' => (string)getenv('GM_CLIENT_PASSWORD')];
+        PHP
+        chown -R root:root $$W/growmind && chmod -R a+rX,go-w $$W/growmind
+        chown www-data:www-data $$P && chmod 700 $$P
+        cat > /etc/apache2/conf-enabled/growmind.conf <<'CONF'
+        ServerName https://www.iconstudio.tech:443
+        UseCanonicalName On
+        ServerTokens Prod
+        ServerSignature Off
+        <Directory /var/www/html>
+          Options -Indexes
+          AllowOverride None
+        </Directory>
+        RedirectMatch 301 ^/growmind$$ https://www.iconstudio.tech/growmind/
+        RedirectMatch 404 ^/(?!growmind(/|$$))
+        CONF
+        echo "growmind $$REV ready"
+        exec apache2-foreground
+
+networks:
+  traefik-shared:
+    external: true
+    name: n8n_default

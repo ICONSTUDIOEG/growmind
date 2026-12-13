@@ -4,6 +4,7 @@ $role = gm_role();
 if ($role === null) { header('Location: ./'); exit; }
 $name = is_string($_SESSION['name'] ?? null) && $_SESSION['name'] !== '' ? $_SESSION['name'] : ($role === 'studio' ? t('الاستوديو','Studio',true) : t('العميل','Client',true));
 $seed = require __DIR__.'/review_seed.php';
+$scenes = array_map(fn($x) => ['id'=>$x['id'], 'name'=>$x['name']], require __DIR__.'/script_seed.php');
 $missions = array_map(fn($m) => ['id'=>$m['id'], 'title'=>gm_lang() === 'en' ? $m['title_en'] : $m['title_ar']], $seed);
 $json = fn($v) => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 ?><!doctype html>
@@ -59,7 +60,7 @@ button.ghost{background:#e6eeeb;color:#1d554e}button.small{padding:4px 10px;font
   <div><small lang="en">GrowMind City · ICON Studio</small><h1><?=t('جلسات العصف الذهني','Brainstorming sessions')?></h1></div>
   <div class="who"><span><?=t('داخل باسم','Signed in as')?> <b><?=htmlspecialchars($name)?></b></span>
     <?php if ($role === 'studio') { ?><a href="./"><?=t('مساحة الاستوديو','Studio workspace')?></a><?php } ?>
-    <a href="review.php"><?=t('مراجعة المهام','Mission review')?></a><a href="./?logout=1"><?=t('خروج','Sign out')?></a></div>
+    <a href="scenes.php"><?=t('السيناريو','Script')?></a><a href="review.php"><?=t('مراجعة المهام','Mission review')?></a><a href="./?logout=1"><?=t('خروج','Sign out')?></a></div>
 </header>
 <main>
   <aside class="box">
@@ -78,10 +79,12 @@ button.ghost{background:#e6eeeb;color:#1d554e}button.small{padding:4px 10px;font
 </main>
 <div id="toast" role="status"></div>
 <script type="application/json" id="missions"><?=$json($missions)?></script>
+<script type="application/json" id="scenes"><?=$json($scenes)?></script>
 <script>
 'use strict';
 const EN = document.documentElement.lang === 'en', tt = (ar, en) => EN ? en : ar;
 const TOKEN = document.querySelector('meta[name="gm-token"]').content;
+const SCENES = JSON.parse(document.getElementById('scenes').textContent);
 const MISSIONS = Object.fromEntries(JSON.parse(document.getElementById('missions').textContent).map(m => [m.id, m.title]));
 const KINDS = {idea:[tt('أفكار','Ideas'), tt('فكرة','Idea'), 'var(--idea)'], question:[tt('أسئلة','Questions'), tt('سؤال','Question'), 'var(--question)'], concern:[tt('مخاوف','Concerns'), tt('مخاوف','Concern'), 'var(--concern)']};
 const STATUS = {new:tt('جديدة','New'), considering:tt('قيد الدراسة','Considering'), adopted:tt('معتمدة للتطوير','Adopted'), parked:tt('مؤجلة','Parked')};
@@ -202,6 +205,14 @@ function card(c, open){
   if(open && c.mine) row.append(mk('button', {type:'button', class:'ghost small', onclick:() => { editing = c.id; render() }}, tt('تعديل','Edit')));
   if((open && c.mine) || me.role === 'studio') row.append(mk('button', {type:'button', class:'ghost small', onclick:async () => { if(!confirm(tt('تشيل البطاقة دي؟','Remove this card?'))) return; try{ await api('remove', {id:c.id}); refresh(true) }catch(e){} }}, tt('شيل','Remove')));
   n.append(row);
+  // link to the script: open the pinned scene in the editor, or pin the card to one
+  if(c.scene) n.append(mk('div', {class:'row'}, mk('a', {class:'small', href:'scenes.php#' + c.scene + '&card=' + c.id}, '📜 ', mk('bdi', {dir:'ltr'}, c.scene + ' · ' + ((SCENES.find(x => x.id === c.scene) || {}).name || '')), tt(' — افتحها في السيناريو',' — open in the script'))));
+  if(c.mine || me.role === 'studio'){
+    const pick = mk('select', {'aria-label':tt('اربطها بمشهد','Pin to a scene'), style:'width:auto;font-size:13px;padding:3px 6px', onchange:async () => { try{ await api('link', {id:c.id, scene:pick.value || null}); toast(pick.value ? tt('اتربطت بالمشهد ','Pinned to ') + pick.value : tt('اتشال الربط.','Unpinned.')); refresh(true) }catch(e){} }},
+      mk('option', {value:''}, c.scene ? tt('— شيل الربط —','— unpin —') : tt('📜 اربطها بمشهد…','📜 Pin to a scene…')));
+    for(const x of SCENES){ const o = mk('option', {value:x.id}, x.id + ' · ' + x.name); o.selected = c.scene === x.id; pick.append(o) }
+    n.append(mk('div', {class:'row'}, pick));
+  }
   if(c.reply) n.append(mk('div', {class:'reply', dir:'auto'}, mk('b', {}, tt('رد الاستوديو','Studio reply'), ' (', bdi(c.reply_by), '): '), mk('bdi', {dir:'auto'}, c.reply)));
   if(me.role === 'studio'){
     const sel = mk('select', {'aria-label':tt('حالة البطاقة','Card status')});

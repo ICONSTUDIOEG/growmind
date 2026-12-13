@@ -8,6 +8,7 @@ const check = (name, ok, extra = '') => { console.log((ok ? 'PASS  ' : 'FAIL  ')
   const errors = [];
   async function user(name) {
     const ctx = await browser.newContext({ viewport: { width: 1400, height: 950 }, deviceScaleFactor: 2, locale: 'ar-EG', timezoneId: 'Africa/Cairo' });
+    await ctx.addCookies([{ name: 'gm_lang', value: 'ar', url: B }]); // past the first-visit language choice
     const p = await ctx.newPage();
     p.on('dialog', d => d.accept());
     p.on('pageerror', e => errors.push(name + ': ' + e.message));
@@ -81,7 +82,9 @@ const check = (name, ok, extra = '') => { console.log((ok ? 'PASS  ' : 'FAIL  ')
   await A.screenshot({ path: '/home/claude/gmw/shot_review.png', fullPage: false });
 
   // mobile layout
-  const m = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 3 })).newPage();
+  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 3 });
+  await mctx.addCookies([{ name: 'gm_lang', value: 'ar', url: B }]);
+  const m = await mctx.newPage();
   m.on('pageerror', e => errors.push('mobile: ' + e.message));
   await m.goto(B); await m.fill('input[name=name]', 'Phone'); await m.fill('input[name=password]', 'client-pass-0123456789');
   await Promise.all([m.waitForURL(/review/), m.click('button')]); await m.waitForSelector('#notes');

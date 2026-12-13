@@ -81,7 +81,7 @@ button.ghost{background:#e6efec;color:var(--ink)}button.danger{background:var(--
 .msg{border-radius:12px;padding:11px 16px;margin:0 0 16px}.ok{background:#dcf0ea}.bad{background:#fbe1d7}
 code{background:#eef3f1;padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block}
 </style></head><body><?=gm_brand_bar()?>
-<header><h1><?=t('كلمات المرور ووصول العميل','Passwords and client access')?></h1><nav><a href="./"><?=t('رجوع للاستوديو','Back to the studio')?></a><a href="review.php"><?=t('ملاحظات العميل','Client notes')?></a><a href="brainstorm.php"><?=t('جلسات العصف الذهني','Brainstorming')?></a><a href="./?logout=1"><?=t('خروج','Sign out')?></a></nav></header>
+<header><h1><?=t('كلمات المرور ووصول العميل','Passwords and client access')?></h1><nav><a href="./"><?=t('رجوع للاستوديو','Back to the studio')?></a><a href="review.php"><?=t('ملاحظات العميل','Client notes')?></a><a href="scenes.php"><?=t('السيناريو','Script')?></a><a href="brainstorm.php"><?=t('جلسات العصف الذهني','Brainstorming')?></a><a href="./?logout=1"><?=t('خروج','Sign out')?></a></nav></header>
 <main>
 <?php if ($notice) { ?><p class="msg ok" role="status"><?=$h($notice)?></p><?php } ?>
 <?php if ($error) { ?><p class="msg bad" role="alert"><?=$h($error)?></p><?php } ?>

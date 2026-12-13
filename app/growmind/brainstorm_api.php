@@ -15,9 +15,11 @@
  * POST ?action=remove               {id}
  * POST ?action=vote                 {id, on}
  * POST ?action=triage               {id, status, reply}            studio only
+ * POST ?action=link                 {id, scene|null}               card author or studio: pin a card to a script scene
  */
 require __DIR__.'/common.php';
 require_once __DIR__.'/storage.php';
+require_once __DIR__.'/bs_schema.php';
 header('Content-Type: application/json; charset=utf-8');
 
 function out($data, int $code = 200): void { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE); exit; }
@@ -38,28 +40,11 @@ const BS_CARDS_MAX = 500;      // cards per session
 const BS_SESSIONS_MAX = 200;
 
 $seed = require __DIR__.'/review_seed.php';
+$sceneIds = array_column(require __DIR__.'/script_seed.php', 'id');
 $missionIds = array_column($seed, 'id');
 $action = is_string($_GET['action'] ?? null) ? $_GET['action'] : '';
 $method = $_SERVER['REQUEST_METHOD'];
 
-function bs_db(): PDO {
-    $db = gm_db();
-    $db->exec("CREATE TABLE IF NOT EXISTS bs_sessions (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL, question TEXT NOT NULL DEFAULT '', mission_id TEXT,
-        created_by TEXT NOT NULL, created_role TEXT NOT NULL, created_uid TEXT NOT NULL, created_at TEXT NOT NULL,
-        status TEXT NOT NULL DEFAULT 'open', closed_by TEXT NOT NULL DEFAULT '', closed_at TEXT NOT NULL DEFAULT '')");
-    $db->exec("CREATE TABLE IF NOT EXISTS bs_cards (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        session_id INTEGER NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL,
-        author TEXT NOT NULL, author_role TEXT NOT NULL, author_uid TEXT NOT NULL,
-        created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
-        status TEXT NOT NULL DEFAULT 'new', reply TEXT NOT NULL DEFAULT '', reply_by TEXT NOT NULL DEFAULT '',
-        removed INTEGER NOT NULL DEFAULT 0)");
-    $db->exec("CREATE INDEX IF NOT EXISTS bs_cards_session ON bs_cards(session_id)");
-    $db->exec("CREATE TABLE IF NOT EXISTS bs_votes (card_id INTEGER NOT NULL, voter_uid TEXT NOT NULL, PRIMARY KEY (card_id, voter_uid))");
-    return $db;
-}
 function clean(string $s, int $max): ?string {
     $s = trim(str_replace("\r\n", "\n", $s));
     if ($s === '' || mb_strlen($s) > $max || !mb_check_encoding($s, 'UTF-8')) return null;
@@ -108,7 +93,7 @@ try {
         foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $c)
             $cards[] = ['id'=>(int)$c['id'], 'kind'=>$c['kind'], 'body'=>$c['body'], 'author'=>$c['author'], 'author_role'=>$c['author_role'],
                         'created_at'=>$c['created_at'], 'updated_at'=>$c['updated_at'], 'status'=>$c['status'], 'reply'=>$c['reply'],
-                        'reply_by'=>$c['reply_by'], 'votes'=>(int)$c['votes'], 'voted'=>(bool)$c['mine_vote'],
+                        'reply_by'=>$c['reply_by'], 'scene'=>$c['scene_id'], 'votes'=>(int)$c['votes'], 'voted'=>(bool)$c['mine_vote'],
                         'mine'=>hash_equals($c['author_uid'], $uid)];
         if ($action === 'session') out(['me'=>['name'=>$name, 'role'=>$role], 'now'=>gmdate('c'), 'session'=>session_out($s, $uid, $role), 'cards'=>$cards]);
 
@@ -124,7 +109,7 @@ try {
             usort($group, fn($a, $b) => [$b['votes'], $a['id']] <=> [$a['votes'], $b['id']]);
             $md .= "\n## ".$label[$k]."\n\n";
             foreach ($group as $c) {
-                $md .= "- **[".$st[$c['status']]."] ".$c['votes']." vote".($c['votes'] === 1 ? '' : 's')."** — ".str_replace("\n", "\n  ", $c['body'])."\n  — ".$c['author']." (".$c['author_role'].")\n";
+                $md .= "- **[".$st[$c['status']]."] ".$c['votes']." vote".($c['votes'] === 1 ? '' : 's').($c['scene'] ? " · script ".$c['scene'] : '')."** — ".str_replace("\n", "\n  ", $c['body'])."\n  — ".$c['author']." (".$c['author_role'].")\n";
                 if ($c['reply'] !== '') $md .= "  - Studio reply (".$c['reply_by']."): ".str_replace("\n", "\n    ", $c['reply'])."\n";
             }
         }
@@ -195,6 +180,15 @@ try {
         if (!empty($in['on'])) $db->prepare('INSERT OR IGNORE INTO bs_votes (card_id, voter_uid) VALUES (?,?)')->execute([$c['id'], $uid]);
         else $db->prepare('DELETE FROM bs_votes WHERE card_id=? AND voter_uid=?')->execute([$c['id'], $uid]);
         $db->prepare('UPDATE bs_cards SET updated_at=? WHERE id=?')->execute([$now, $c['id']]);
+        out(['ok'=>true]);
+    }
+
+    if ($action === 'link') {
+        $c = card_row($db, (int)($in['id'] ?? 0));
+        if (!hash_equals($c['author_uid'], $uid) && $role !== 'studio') fail('forbidden', 403);
+        $scene = $in['scene'] ?? null;
+        if ($scene !== null && !in_array($scene, $sceneIds, true)) fail('invalid');
+        $db->prepare('UPDATE bs_cards SET scene_id=?, updated_at=? WHERE id=?')->execute([$scene, $now, $c['id']]);
         out(['ok'=>true]);
     }
 

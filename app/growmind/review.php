@@ -82,7 +82,7 @@ dialog::backdrop{background:#0b1b26aa}
 <body><?=gm_brand_bar()?>
 <header>
   <div><small lang="en">GrowMind City · ICON Studio</small><h1><?=t('مراجعة المقدمة والمهام الـ11','Review: the intro and 11 missions')?></h1></div>
-  <div class="who"><span><?=t('داخل باسم','Signed in as')?> <b id="me"><?=htmlspecialchars($name)?></b></span><?php if ($role === 'studio') { ?><a href="./"><?=t('مساحة الاستوديو','Studio workspace')?></a><?php } ?><a href="brainstorm.php"><?=t('جلسات العصف الذهني','Brainstorming')?></a><a href="./?logout=1" id="logout"><?=t('خروج','Sign out')?></a></div>
+  <div class="who"><span><?=t('داخل باسم','Signed in as')?> <b id="me"><?=htmlspecialchars($name)?></b></span><?php if ($role === 'studio') { ?><a href="./"><?=t('مساحة الاستوديو','Studio workspace')?></a><?php } ?><a href="scenes.php"><?=t('السيناريو','Script')?></a><a href="brainstorm.php"><?=t('جلسات العصف الذهني','Brainstorming')?></a><a href="./?logout=1" id="logout"><?=t('خروج','Sign out')?></a></div>
 </header>
 <main>
   <nav class="box" aria-label="<?=t('المقدمة والمهام','Intro and missions')?>"><h2><?=t('اختر مهمة','Choose a mission')?></h2><div id="list"></div></nav>

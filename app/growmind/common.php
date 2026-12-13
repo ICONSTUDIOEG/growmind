@@ -9,6 +9,24 @@ header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 
+/* ---------- interface language: Arabic (default, RTL) or English (LTR) ---------- */
+if (isset($_GET['lang']) && in_array($_GET['lang'], ['ar','en'], true)) {
+    setcookie('gm_lang', $_GET['lang'], ['expires'=>time()+31536000,'path'=>rtrim(dirname($_SERVER['SCRIPT_NAME']),'/').'/','secure'=>$gm_https,'httponly'=>true,'samesite'=>'Lax']);
+    $_COOKIE['gm_lang'] = $_GET['lang'];
+    $q = $_GET; unset($q['lang']);
+    header('Location: '.strtok((string)$_SERVER['REQUEST_URI'], '?').($q ? '?'.http_build_query($q) : ''), true, 303);
+    exit;
+}
+function gm_lang(): string { return ($_COOKIE['gm_lang'] ?? '') === 'en' ? 'en' : 'ar'; }
+function gm_dir(): string { return gm_lang() === 'en' ? 'ltr' : 'rtl'; }
+/** Pick the Arabic or English wording; HTML-escaped unless $raw. */
+function t(string $ar, string $en, bool $raw = false): string { $v = gm_lang() === 'en' ? $en : $ar; return $raw ? $v : htmlspecialchars($v); }
+/** Link that flips the interface language and comes back to the same page. */
+function gm_lang_switch(): string {
+    $q = $_GET; $q['lang'] = gm_lang() === 'en' ? 'ar' : 'en';
+    return '<a class="gm-lang" href="?'.htmlspecialchars(http_build_query($q)).'" lang="'.$q['lang'].'" hreflang="'.$q['lang'].'">'.($q['lang'] === 'en' ? 'English' : 'العربية').'</a>';
+}
+
 /**
  * Passwords from config.php.
  * Legacy form: config.php returns one string, the studio password (the client review page then uses the same password).
@@ -99,8 +117,8 @@ function signed_in(): bool {
 
 /** Brand strip (GrowMind wordmark + ICON Studio mark) and favicon, shared by every page. */
 function gm_brand_head(): string {
-    return '<link rel="icon" type="image/png" href="brand/favicon.png"><style>.gm-brand{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;padding:8px max(16px,3vw);border-bottom:1px solid #e3e6ea}.gm-brand img{display:block}.gm-brand .gm-wordmark{height:42px;width:auto;max-width:58vw}.gm-brand .gm-icon{display:flex;align-items:center;gap:8px;color:#16232e;font:bold 12px/1.2 Tahoma,Arial,sans-serif;letter-spacing:.12em;direction:ltr}.gm-brand .gm-icon img{height:48px;width:auto;border-radius:4px}@media(max-width:520px){.gm-brand .gm-wordmark{height:32px}.gm-brand .gm-icon img{height:38px}.gm-brand .gm-icon span{display:none}}</style>';
+    return '<link rel="icon" type="image/png" href="brand/favicon.png"><style>.gm-brand{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;padding:8px max(16px,3vw);border-bottom:1px solid #e3e6ea}.gm-brand img{display:block}.gm-brand .gm-wordmark{height:42px;width:auto;max-width:58vw}.gm-brand .gm-icon{display:flex;align-items:center;gap:8px;color:#16232e;font:bold 12px/1.2 Tahoma,Arial,sans-serif;letter-spacing:.12em;direction:ltr}.gm-brand .gm-lang{margin-inline-start:auto;margin-inline-end:14px;font:bold 13px/1 Tahoma,Arial,sans-serif;color:#16232e;border:1px solid #c9d3d8;border-radius:20px;padding:7px 14px;text-decoration:none}.gm-brand .gm-lang:hover{background:#eef3f1}.gm-brand .gm-icon img{height:48px;width:auto;border-radius:4px}@media(max-width:520px){.gm-brand{gap:8px}.gm-brand .gm-wordmark{height:auto;max-width:44vw}.gm-brand .gm-lang{padding:6px 10px;margin-inline-end:6px}.gm-brand .gm-icon img{height:38px}.gm-brand .gm-icon span{display:none}}</style>';
 }
-function gm_brand_bar(): string {
-    return '<div class="gm-brand"><img class="gm-wordmark" src="brand/growmind.png" alt="GrowMind — Learn · Build · Innovate" width="960" height="184"><div class="gm-icon"><img src="brand/icon-studio.png" alt="ICON Studio" width="185" height="240"><span>ICON STUDIO</span></div></div>';
+function gm_brand_bar(bool $switch = true): string {
+    return '<div class="gm-brand"><img class="gm-wordmark" src="brand/growmind.png" alt="GrowMind — Learn · Build · Innovate" width="960" height="184">'.($switch ? gm_lang_switch() : '').'<div class="gm-icon"><img src="brand/icon-studio.png" alt="ICON Studio" width="185" height="240"><span>ICON STUDIO</span></div></div>';
 }
